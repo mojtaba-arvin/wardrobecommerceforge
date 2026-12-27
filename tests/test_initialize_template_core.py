@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -17,8 +18,20 @@ spec.loader.exec_module(initializer)
 class InitializerCoreTests(unittest.TestCase):
     def fixture(self, root: Path) -> None:
         (root / ".github").mkdir()
-        shutil.copy2(ROOT / ".github/agent-policy.json", root / ".github/agent-policy.json")
-        shutil.copy2(ROOT / "bootstrap-manifest.json", root / "bootstrap-manifest.json")
+        policy_path = root / ".github/agent-policy.json"
+        shutil.copy2(ROOT / ".github/agent-policy.json", policy_path)
+        policy = json.loads(policy_path.read_text(encoding="utf-8"))
+        policy["trusted_actor_ids"] = []
+        policy_bytes = (json.dumps(policy, indent=2) + "\n").encode("utf-8")
+        policy_path.write_bytes(policy_bytes)
+
+        manifest_path = root / "bootstrap-manifest.json"
+        shutil.copy2(ROOT / "bootstrap-manifest.json", manifest_path)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["identity"]["trusted_actor_ids"] = []
+        manifest["desired_state"]["managed_paths"][".github/agent-policy.json"]["sha256"] = hashlib.sha256(policy_bytes).hexdigest()
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
         template = ROOT / initializer.EXECUTION_SPEC_TEMPLATE
         destination = root / initializer.EXECUTION_SPEC_TEMPLATE
         destination.parent.mkdir(parents=True)

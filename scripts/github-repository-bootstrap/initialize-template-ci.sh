@@ -103,6 +103,9 @@ if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
   fi
 else
   git switch --create "$branch"
+  # A fresh branch also needs the default branch ref locally for the
+  # changed-path and ahead-count checks below. actions/checkout may be shallow.
+  git fetch origin "refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH"
 fi
 
 python "$CORE" \
