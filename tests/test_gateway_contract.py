@@ -19,11 +19,11 @@ INITIALIZER_SHA256 = "fda7c5e07a2b48c2efc7a454c88c1896c1dcb48aa6798becaff7c59dcb
 class GatewayInstallContractTests(unittest.TestCase):
     def test_policy_uses_common_identity_and_exact_task_allowlist(self):
         policy = json.loads((ROOT / ".github/agent-policy.json").read_text(encoding="utf-8"))
-        self.assertEqual(policy, {
-            "schema_version": 1,
-            "trusted_actor_ids": [],
-            "enabled_task_types": ["inspect", "test", "build"],
-        })
+        manifest = json.loads((ROOT / "bootstrap-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(policy["schema_version"], 1)
+        self.assertEqual(policy["trusted_actor_ids"], manifest["identity"]["trusted_actor_ids"])
+        self.assertTrue(all(type(actor_id) is int and actor_id > 0 for actor_id in policy["trusted_actor_ids"]))
+        self.assertEqual(policy["enabled_task_types"], ["inspect", "test", "build"])
 
     def test_gateway_workflow_is_read_only_and_uses_immutable_gateway_pin(self):
         workflow = (ROOT / ".github/workflows/agent-task.yml").read_text(encoding="utf-8")
@@ -79,6 +79,7 @@ class GatewayInstallContractTests(unittest.TestCase):
 
     def test_manifest_records_provenance_ownership_and_evidence_without_secrets(self):
         manifest = json.loads((ROOT / "bootstrap-manifest.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / ".github/agent-policy.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["schema_version"], 2)
         self.assertEqual(manifest["profile"], "standard-agent")
         self.assertEqual(manifest["desired_state"]["profile"], "standard-agent")
@@ -87,7 +88,15 @@ class GatewayInstallContractTests(unittest.TestCase):
         provenance = manifest["template_provenance"]
         distribution = manifest["template_distribution"]
         applied = manifest["applied_state"]
-        if provenance.get("status") == "SELF_ADOPTED":
+        if manifest["creation"]["method"] == "github-template":
+            self.assertTrue(provenance["used"])
+            self.assertEqual(provenance["status"], "SELF_ADOPTED")
+            self.assertEqual(provenance["source_repository"], "mojtaba-arvin/github-repository-bootstrap")
+            self.assertEqual(applied["status"], "NOT_RECORDED")
+            self.assertEqual(distribution["source"], "mojtaba-arvin/github-repository-bootstrap")
+            self.assertEqual(distribution["status"], "SELF_ADOPTED")
+            self.assertEqual(distribution["repository_template_setting"], "NOT_APPLICABLE_TO_DESTINATION")
+        elif provenance.get("status") == "SELF_ADOPTED":
             self.assertTrue(provenance["used"])
             self.assertEqual(provenance["source_repository"], "mojtaba-arvin/github-repository-bootstrap")
             self.assertEqual(applied["status"], "APPLIED")
@@ -102,8 +111,13 @@ class GatewayInstallContractTests(unittest.TestCase):
         managed = manifest["desired_state"]["managed_paths"]
         self.assertIn("reconciliation", managed[".github/agent-policy.json"])
         self.assertIn("reconciliation", managed[".github/workflows/agent-task.yml"])
-        self.assertEqual(manifest["template_distribution"]["repository_template_setting"], "ENABLED")
-        self.assertEqual(manifest["identity"]["trusted_actor_ids"], [])
+        expected_template_setting = (
+            "NOT_APPLICABLE_TO_DESTINATION"
+            if manifest["creation"]["method"] == "github-template"
+            else "ENABLED"
+        )
+        self.assertEqual(manifest["template_distribution"]["repository_template_setting"], expected_template_setting)
+        self.assertEqual(manifest["identity"]["trusted_actor_ids"], policy["trusted_actor_ids"])
         self.assertEqual(manifest["gateway"]["commit"], GATEWAY_SHA)
         self.assertEqual(manifest["gateway"]["repository_id"], 1485549376)
         self.assertEqual(manifest["gateway"]["app_id"], 6081322)
@@ -188,9 +202,11 @@ class GatewayInstallContractTests(unittest.TestCase):
         self.assertIn("needs: [policy-tests, branch-name, commit-messages, trusted-actor-policy]", workflow)
         self.assertIn("name: PR gate", workflow)
 
-    def test_template_defaults_to_fail_closed_identity_and_operator_agnostic_setup(self):
+    def test_initialized_identity_is_consistent_and_operator_agnostic_setup(self):
         policy = json.loads((ROOT / ".github/agent-policy.json").read_text(encoding="utf-8"))
-        self.assertEqual(policy["trusted_actor_ids"], [])
+        manifest = json.loads((ROOT / "bootstrap-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(policy["trusted_actor_ids"], manifest["identity"]["trusted_actor_ids"])
+        self.assertTrue(all(type(actor_id) is int and actor_id > 0 for actor_id in policy["trusted_actor_ids"]))
         setup_script = (ROOT / "scripts/github-repository-bootstrap/bootstrap.sh").read_text(encoding="utf-8")
         self.assertNotIn("6056661", setup_script)
         self.assertNotIn("OWNER_ACTOR_ID", setup_script)
