@@ -4,6 +4,9 @@ All notable user-visible changes to GitHub Repository Bootstrap are recorded her
 
 ## [Unreleased]
 
+### Changed
+- Pin the Gateway child source to the post-publication v0.8.3 self-pin commit and register its compatibility and migration metadata while retaining historical source mappings.
+
 ## [1.0.9] - 2026-12-25
 
 ### Fixed
