@@ -9,7 +9,7 @@ from scripts.validate_gateway_child_pin import validate_gateway_child_pin
 
 
 class GatewayChildPinValidationTests(unittest.TestCase):
-    def make_root(self, *, locator_version="0.3.3", lock_version="0.3.3", gateway_ref="8b0b156156411db9cc4ba964e71cbe420a0dc75a", lock_ref=None):
+    def make_root(self, *, locator_version="0.8.3", lock_version="0.8.3", gateway_ref="b6f1aa1fa4f638669c55625b3f92db8d09e2effc", lock_ref=None):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
@@ -66,13 +66,13 @@ class GatewayChildPinValidationTests(unittest.TestCase):
 
     def test_exact_pinned_gateway_version_is_required(self):
         root, ref = self.make_root()
-        version = validate_gateway_child_pin(root, lambda repository, pinned_ref: "0.3.3")
-        self.assertEqual(version, "0.3.3")
+        version = validate_gateway_child_pin(root, lambda repository, pinned_ref: "0.8.3")
+        self.assertEqual(version, "0.8.3")
 
     def test_rejects_stale_skill_lock_even_when_locator_and_lock_agree(self):
         root, _ = self.make_root(locator_version="0.2.3", lock_version="0.2.3")
-        with self.assertRaisesRegex(ValueError, "pinned Gateway VERSION='0.3.3'"):
-            validate_gateway_child_pin(root, lambda repository, ref: "0.3.3")
+        with self.assertRaisesRegex(ValueError, "pinned Gateway VERSION='0.8.3'"):
+            validate_gateway_child_pin(root, lambda repository, ref: "0.8.3")
 
     def test_rejects_consistent_but_outdated_gateway_child(self):
         root, _ = self.make_root(locator_version="0.3.2", lock_version="0.3.2", gateway_ref="a0c9a59c003816de20e03106278b654ad3d894e7")
@@ -86,12 +86,12 @@ class GatewayChildPinValidationTests(unittest.TestCase):
         manifest["gateway"]["skill_version"] = "0.3.2"
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "manifest Gateway pin disagrees"):
-            validate_gateway_child_pin(root, lambda repository, ref: "0.3.3")
+            validate_gateway_child_pin(root, lambda repository, ref: "0.8.3")
 
     def test_rejects_skill_lock_bound_to_a_different_ref(self):
         root, _ = self.make_root(lock_ref="b" * 40)
         with self.assertRaisesRegex(ValueError, "same immutable source"):
-            validate_gateway_child_pin(root, lambda repository, ref: "0.3.3")
+            validate_gateway_child_pin(root, lambda repository, ref: "0.8.3")
 
 
 if __name__ == "__main__":
