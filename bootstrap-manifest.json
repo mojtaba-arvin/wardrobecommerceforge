@@ -662,42 +662,42 @@
       "rulesets": "PRESERVE_EXISTING"
     },
     "observed": {
-      "status": "NOT_OBSERVED",
-      "observed_at": null,
+      "status": "OBSERVED",
+      "observed_at": "2026-12-27T13:15:50.256945Z",
       "settings": {
-        "allow_auto_merge": null,
-        "delete_branch_on_merge": null,
-        "allow_merge_commit": null,
-        "allow_rebase_merge": null,
-        "allow_squash_merge": null
+        "allow_auto_merge": true,
+        "delete_branch_on_merge": true,
+        "allow_merge_commit": false,
+        "allow_rebase_merge": false,
+        "allow_squash_merge": true
       },
-      "rulesets": "UNVERIFIED",
+      "rulesets": "PRESERVED",
       "evidence": {
-        "source_merged_pr_number": null,
-        "source_merge_sha": null,
-        "audit_request_id": null,
-        "audit_idempotency_key": null,
-        "manifest_blob_sha": null,
-        "target_repository_id": null,
-        "gateway_sha": null,
-        "rulesets_sha256": null,
-        "branch_protection_state": null
+        "source_merged_pr_number": 8,
+        "source_merge_sha": "f49ab9c7cf316c38ce7b1b5f25e84129001f5760",
+        "audit_request_id": "gateway-20261227-wardrobecommerceforge-admin-audit-final",
+        "audit_idempotency_key": "48e1497c518042cda89a32ad79d359814371e0dd2e85b1efa47199333b72b032",
+        "manifest_blob_sha": "a262399e941a8cb5e6df896c2042bf5334928fc2",
+        "target_repository_id": 1511057256,
+        "gateway_sha": "1703b8a1a0af2d2a6627e28f5da859a33e365ac8",
+        "rulesets_sha256": "173dedc4e6568709b53095c01cc835309939af175b1b5f255d6018aadb66dd14",
+        "branch_protection_state": "NOT_CONFIGURED"
       }
     },
     "reconciliation": {
       "status": "NOT_REQUESTED",
-      "gateway_operation": "GH-024",
+      "gateway_operation": "NOT_APPLICABLE",
       "request_id": null,
-      "readback": "NOT_ATTEMPTED",
+      "readback": "MATCH",
       "terminal_evidence": {
         "request_id": null,
         "issue_number": null,
-        "terminal_status": null,
+        "terminal_status": "NOT_REQUESTED",
         "run_url": null,
         "result_url": null,
         "result_sha256": null,
-        "readback_value": null,
-        "readback_at": null,
+        "readback_value": true,
+        "readback_at": "2026-12-27T13:15:50.256945Z",
         "authorization_issue_number": null
       }
     }
