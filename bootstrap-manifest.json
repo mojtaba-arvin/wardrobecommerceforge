@@ -12,7 +12,7 @@
   },
   "gateway": {
     "repository": "mojtaba-arvin/github-agent-gateway",
-    "commit": "b2ae822fb827e28b7bd0f14fc0fc544c308d7991",
+    "commit": "b6f1aa1fa4f638669c55625b3f92db8d09e2effc",
     "enabled_task_types": [
       "inspect",
       "test",
@@ -82,7 +82,7 @@
         "repository": "mojtaba-arvin/github-agent-gateway",
         "version": "0.8.3",
         "channel": "stable",
-        "commit": "b2ae822fb827e28b7bd0f14fc0fc544c308d7991",
+        "commit": "b6f1aa1fa4f638669c55625b3f92db8d09e2effc",
         "contracts": {
           "request_protocol": "gateway-request:v1",
           "task_contract": "task-v1",
@@ -386,11 +386,11 @@
       },
       ".github/agent-gateway.json": {
         "owner": "externally-managed",
-        "sha256": "99c1e7f70530637b1fe4a2e7699b961ebd01d7a9e7a30e8ed5c5910d67a96aa7"
+        "sha256": "5c37babda326c9499f3373493106dc78aae7b776308fecda2d46fbe7990c3e68"
       },
       ".github/agent-gateway-skill.json": {
         "owner": "externally-managed",
-        "sha256": "dcedc938b2d8d2887ff608e6fdefdcced322a3c79de58029198e992f8e84e2f9"
+        "sha256": "1e6c7edafd8aaa855c59293bebb5f03806085ac5e94ebf38005ba7d3f8276cc8"
       },
       ".agents/skills/bootstrap-adoption/SKILL.md": {
         "owner": "bootstrap-managed",
