@@ -10,11 +10,11 @@ from jsonschema import Draft202012Validator, ValidationError
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "tests/fixtures/gateway-request-v1.schema.json"
 GATEWAY_REPOSITORY = "mojtaba-arvin/github-agent-gateway"
-GATEWAY_SKILL_VERSION = "0.3.3"
+GATEWAY_SKILL_VERSION = "0.8.3"
 BOOTSTRAP_TEMPLATE_SOURCE = "653aa7f005ee95a56cbf709ace7608cde36ac82a"
-GATEWAY_REF = "8b0b156156411db9cc4ba964e71cbe420a0dc75a"
-SCHEMA_BLOB_SHA = "fdc187eb8e39cbf139d4db69e296edfd389370dc"
-SCHEMA_SHA256 = "d8a1e2d7a7a44cd1a7138d9ea5010bbb36917b220a53aa3f2109b047e494a3e9"
+GATEWAY_REF = "b6f1aa1fa4f638669c55625b3f92db8d09e2effc"
+SCHEMA_BLOB_SHA = "88f258f862b74b662a216c342e727b648e8b177d"
+SCHEMA_SHA256 = "e729a477a98a5277dfed0cd4102e4d07e27eca33b7c5b8f90f7abcbef2349a71"
 
 
 class GatewayPinnedRequestSchemaTests(unittest.TestCase):
@@ -46,11 +46,11 @@ class GatewayPinnedRequestSchemaTests(unittest.TestCase):
         self.assertEqual(git_blob, SCHEMA_BLOB_SHA)
         self.assertEqual(hashlib.sha256(self.raw_schema).hexdigest(), SCHEMA_SHA256)
 
-    def test_gateway_v033_allows_current_source_for_template_updates_but_keeps_initial_adoption_allowlist(self):
+    def test_gateway_v083_allows_current_source_for_template_updates_but_keeps_initial_adoption_allowlist(self):
         params = self.schema["allOf"][0]["then"]["properties"]["params"]["oneOf"]
         initial_preview = next(item for item in params if item["properties"]["operation"].get("const") == "preview")
         template_update_preview = next(item for item in params if item["properties"]["operation"].get("const") == "template_update_preview")
-        self.assertEqual(initial_preview["properties"]["source_commit"]["const"], "f15d9003f51495a3998a972b7306a77f71852492")
+        self.assertEqual(initial_preview["properties"]["source_commit"]["const"], "876d8c1164c120be2a3c0fba8c6c67045ab32bc2")
         self.assertNotIn("const", template_update_preview["properties"]["source_commit"])
     def test_generated_ref_delete_envelope_passes_the_pinned_gateway_schema(self):
         envelope = {
