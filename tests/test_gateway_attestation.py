@@ -145,7 +145,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         self.assertEqual(self.validate(), ACTOR_ID)
 
     def test_rejects_non_admin_effective_permission(self):
-        with self.assertRaisesRegex(ValueError, "does not prove admin permission"):
+        with self.assertRaisesRegex(ValueError, "does not prove admin access"):
             self.validate(permission="write")
 
     def test_rejects_untrusted_gateway_request_author(self):
@@ -183,7 +183,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
             self.validate(dispatch_apply_conclusion="failure")
 
     def test_rejects_dispatch_result_for_another_target_run(self):
-        with self.assertRaisesRegex(ValueError, "exact target workflow run"):
+        with self.assertRaisesRegex(ValueError, "exact initialization workflow run and SHA"):
             self.validate(dispatched_run_id=999)
 
     def test_accepts_closed_dispatch_issue_after_gateway_terminal_result(self):
@@ -201,17 +201,17 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
 
     def test_rejects_dispatch_issue_with_wrong_workflow_input(self):
         data = fixture()
-        envelope = json.loads(data["dispatch_issue"]["body"].split("\\n", 1)[1])
+        envelope = json.loads(data["dispatch_issue"]["body"].split("\n", 1)[1])
         envelope["params"]["workflow"] = "initialize-template.yml"
-        data["dispatch_issue"]["body"] = "gateway-request:v1\\n" + json.dumps(envelope)
+        data["dispatch_issue"]["body"] = "gateway-request:v1\n" + json.dumps(envelope)
         with self.assertRaisesRegex(ValueError, "exact Gateway initialization workflow contract"):
             validate_attestation(**data)
 
     def test_rejects_non_boolean_preview_input(self):
         data = fixture()
-        envelope = json.loads(data["dispatch_issue"]["body"].split("\\n", 1)[1])
+        envelope = json.loads(data["dispatch_issue"]["body"].split("\n", 1)[1])
         envelope["params"]["inputs"]["preview_only"] = "false"
-        data["dispatch_issue"]["body"] = "gateway-request:v1\\n" + json.dumps(envelope)
+        data["dispatch_issue"]["body"] = "gateway-request:v1\n" + json.dumps(envelope)
         with self.assertRaisesRegex(ValueError, "exact Gateway initialization workflow contract"):
             validate_attestation(**data)
 
