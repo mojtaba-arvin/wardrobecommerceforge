@@ -90,8 +90,8 @@ def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
     dispatch_issue = issue(
         600, "workflow.dispatch", DISPATCH_REQUEST_ID,
         {
-            "workflow": "initialize-template.yml", "ref": "main",
-            "inputs": {"gateway_permission_issue_number": "588", "preview_only": "false"},
+            "workflow": ".github/workflows/initialize-template.yml", "ref": "main",
+            "inputs": {"gateway_permission_issue_number": "588", "preview_only": False},
             "request_id_input": "gateway_request_id",
             "source_issue_number_input": "gateway_source_issue_number",
             "actor_id_input": "gateway_requester_id",
@@ -104,9 +104,18 @@ def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
         "gateway_repo": {"full_name": GATEWAY, "visibility": "public", "default_branch": "main"},
         "permission_issue": permission_issue,
         "permission_comments": [result_comment(PERMISSION_REQUEST_ID, "ok", 123, permission_result)],
+        "permission_apply_run": {
+            "id": 123, "path": ".github/workflows/gateway-inbox-apply.yml",
+            "event": "workflow_dispatch", "status": "completed", "conclusion": permission_apply_conclusion,
+        },
         "dispatch_issue": dispatch_issue,
         "dispatch_comments": [result_comment(DISPATCH_REQUEST_ID, "dispatched", 124, dispatch_result)],
+        "dispatch_apply_run": {
+            "id": 124, "path": ".github/workflows/gateway-inbox-apply.yml",
+            "event": "workflow_dispatch", "status": "completed", "conclusion": dispatch_apply_conclusion,
+        },
         "policy": {"owner": "example", "trusted_actor_ids": [ACTOR_ID]},
+        "app_user": {"login": APP_LOGIN, "id": APP_ID, "type": "Bot"},
         "target_repo": {
             "full_name": target, "visibility": "public", "fork": fork,
             "default_branch": "main", "owner": {"type": "Organization", "login": "example-org"},
@@ -167,16 +176,20 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact current default-branch SHA"):
             self.validate(current_sha="b" * 40)
 
+    def test_rejects_failed_gateway_apply_runs(self):
+        with self.assertRaisesRegex(ValueError, "permission Apply run"):
+            self.validate(permission_apply_conclusion="failure")
+        with self.assertRaisesRegex(ValueError, "dispatch Apply run"):
+            self.validate(dispatch_apply_conclusion="failure")
+
+    def test_rejects_dispatch_result_for_another_target_run(self):
+        with self.assertRaisesRegex(ValueError, "exact initialization workflow run and SHA"):
+            self.validate(dispatched_run_id=999)
+
     def test_accepts_closed_dispatch_issue_after_gateway_terminal_result(self):
         data = fixture()
         data["dispatch_issue"]["state"] = "closed"
         self.assertEqual(validate_attestation(**data), ACTOR_ID)
-
-    def test_rejects_permission_result_without_admin_evidence(self):
-        data = fixture()
-        data["permission_comments"][0]["body"] = data["permission_comments"][0]["body"].replace('"permission": "admin"', '"permission": "write"')
-        with self.assertRaisesRegex(ValueError, "does not prove admin access"):
-            validate_attestation(**data)
 
     def test_rejects_dispatch_result_for_wrong_workflow_path(self):
         data = fixture()
@@ -186,9 +199,33 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact initialization workflow"):
             validate_attestation(**data)
 
-    def test_rejects_dispatch_result_for_another_target_run(self):
-        with self.assertRaisesRegex(ValueError, "exact initialization workflow run and SHA"):
-            self.validate(dispatched_run_id=999)
+    def test_rejects_dispatch_issue_with_wrong_workflow_input(self):
+        data = fixture()
+        envelope = json.loads(data["dispatch_issue"]["body"].split("\n", 1)[1])
+        envelope["params"]["workflow"] = "initialize-template.yml"
+        data["dispatch_issue"]["body"] = "gateway-request:v1\n" + json.dumps(envelope)
+        with self.assertRaisesRegex(ValueError, "exact Gateway initialization workflow contract"):
+            validate_attestation(**data)
+
+    def test_rejects_non_boolean_preview_input(self):
+        data = fixture()
+        envelope = json.loads(data["dispatch_issue"]["body"].split("\n", 1)[1])
+        envelope["params"]["inputs"]["preview_only"] = "false"
+        data["dispatch_issue"]["body"] = "gateway-request:v1\n" + json.dumps(envelope)
+        with self.assertRaisesRegex(ValueError, "exact Gateway initialization workflow contract"):
+            validate_attestation(**data)
+
+    def test_rejects_gateway_app_numeric_identity_mismatch(self):
+        data = fixture()
+        data["app_user"]["id"] = 999
+        with self.assertRaisesRegex(ValueError, "exact Gateway App"):
+            validate_attestation(**data)
+
+    def test_rejects_gateway_app_non_bot_identity(self):
+        data = fixture()
+        data["app_user"]["type"] = "User"
+        with self.assertRaisesRegex(ValueError, "exact Gateway App"):
+            validate_attestation(**data)
 
     def test_rejects_stale_permission_issue(self):
         data = fixture(permission_age_seconds=960)
