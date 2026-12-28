@@ -2,7 +2,7 @@
 
 **A personalized wardrobe and style-commerce experience that recommends outfits and products using individual style preferences, fit, budget, existing wardrobe, and available commerce inventory.**
 
-This repository captures the product concept and its engineering workspace. The current product status is **discovery / definition**: the repository does not yet contain a product application, recommendation service, commerce integration, or product-specific runtime architecture. The concept below is not a claim that those capabilities are already implemented.
+The one-sentence product statement above reflects the repository's current description; it is not evidence of user validation. This repository captures the product concept and its engineering workspace. The current product status is **discovery / definition**: the repository does not yet contain a product application, recommendation service, commerce integration, or product-specific runtime architecture. The concept below is not a claim that those capabilities are already implemented.
 
 ## Product concept
 
