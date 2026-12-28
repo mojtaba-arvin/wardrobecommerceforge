@@ -42,8 +42,18 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
                 "allow_rebase_merge": None,
                 "allow_squash_merge": None,
             })
-            self.assertEqual(observed.get("rulesets", "UNVERIFIED"), "UNVERIFIED")
-            self.assertEqual(observed.get("evidence", {}), {})
+            self.assertEqual(observed["rulesets"], "UNVERIFIED")
+            self.assertEqual(observed["evidence"], {
+                "source_merged_pr_number": None,
+                "source_merge_sha": None,
+                "audit_request_id": None,
+                "audit_idempotency_key": None,
+                "manifest_blob_sha": None,
+                "target_repository_id": None,
+                "gateway_sha": None,
+                "rulesets_sha256": None,
+                "branch_protection_state": None,
+            })
         else:
             self.assertTrue(observed["observed_at"])
             self.assertEqual(observed["settings"], {
