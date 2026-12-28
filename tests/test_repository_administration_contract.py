@@ -30,7 +30,56 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
         self.assertIs(admin["desired"]["delete_branch_on_merge"], True)
         self.assertEqual(admin["desired"]["merge_methods"], "PRESERVE_EXISTING")
         self.assertEqual(admin["desired"]["rulesets"], "PRESERVE_EXISTING")
-        self.assertEqual(admin["observed"]["status"], "NOT_OBSERVED")
+
+        observed = admin["observed"]
+        self.assertIn(observed["status"], {"NOT_OBSERVED", "OBSERVED"})
+        if observed["status"] == "NOT_OBSERVED":
+            self.assertIsNone(observed.get("observed_at"))
+            self.assertEqual(observed["settings"], {
+                "allow_auto_merge": None,
+                "delete_branch_on_merge": None,
+                "allow_merge_commit": None,
+                "allow_rebase_merge": None,
+                "allow_squash_merge": None,
+            })
+            self.assertEqual(observed["rulesets"], "UNVERIFIED")
+            self.assertEqual(observed["evidence"], {
+                "source_merged_pr_number": None,
+                "source_merge_sha": None,
+                "audit_request_id": None,
+                "audit_idempotency_key": None,
+                "manifest_blob_sha": None,
+                "target_repository_id": None,
+                "gateway_sha": None,
+                "rulesets_sha256": None,
+                "branch_protection_state": None,
+            })
+        else:
+            self.assertTrue(observed["observed_at"])
+            self.assertEqual(observed["settings"], {
+                "allow_auto_merge": True,
+                "delete_branch_on_merge": True,
+                "allow_merge_commit": False,
+                "allow_rebase_merge": False,
+                "allow_squash_merge": True,
+            })
+            self.assertEqual(observed["rulesets"], "PRESERVED")
+            evidence = observed["evidence"]
+            self.assertEqual(evidence["source_merged_pr_number"], 12)
+            self.assertEqual(
+                evidence["source_merge_sha"],
+                "a2a29d6e7f44aed22e38ecde5ad522a9d9e09f47",
+            )
+            self.assertEqual(
+                evidence["audit_request_id"],
+                "wardrobe-admin-audit-20261228-03",
+            )
+            self.assertRegex(evidence["audit_idempotency_key"], r"^[0-9a-f]{64}$")
+            self.assertRegex(evidence["manifest_blob_sha"], r"^[0-9a-f]{40}$")
+            self.assertEqual(evidence["target_repository_id"], 1511057256)
+            self.assertRegex(evidence["rulesets_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(evidence["branch_protection_state"], "NOT_CONFIGURED")
+
         self.assertEqual(admin["reconciliation"]["status"], "NOT_REQUESTED")
 
     def test_manifest_validation_accepts_admin_contract(self):
