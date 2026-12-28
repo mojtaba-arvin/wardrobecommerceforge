@@ -42,7 +42,7 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
                 "allow_rebase_merge": None,
                 "allow_squash_merge": None,
             })
-            self.assertEqual(observed.get("rulesets", "NOT_OBSERVED"), "NOT_OBSERVED")
+            self.assertEqual(observed.get("rulesets", "UNVERIFIED"), "UNVERIFIED")
             self.assertEqual(observed.get("evidence", {}), {})
         else:
             self.assertTrue(observed["observed_at"])
