@@ -662,42 +662,42 @@
       "rulesets": "PRESERVE_EXISTING"
     },
     "observed": {
-      "status": "NOT_OBSERVED",
-      "observed_at": null,
+      "status": "OBSERVED",
+      "observed_at": "2026-12-28T15:14:50.448481Z",
       "settings": {
-        "allow_auto_merge": null,
-        "delete_branch_on_merge": null,
-        "allow_merge_commit": null,
-        "allow_rebase_merge": null,
-        "allow_squash_merge": null
+        "allow_auto_merge": true,
+        "delete_branch_on_merge": true,
+        "allow_merge_commit": false,
+        "allow_rebase_merge": false,
+        "allow_squash_merge": true
       },
-      "rulesets": "UNVERIFIED",
+      "rulesets": "PRESERVED",
       "evidence": {
-        "source_merged_pr_number": null,
-        "source_merge_sha": null,
-        "audit_request_id": null,
-        "audit_idempotency_key": null,
-        "manifest_blob_sha": null,
-        "target_repository_id": null,
-        "gateway_sha": null,
-        "rulesets_sha256": null,
-        "branch_protection_state": null
+        "source_merged_pr_number": 12,
+        "source_merge_sha": "a2a29d6e7f44aed22e38ecde5ad522a9d9e09f47",
+        "audit_request_id": "wardrobe-admin-audit-20261228-03",
+        "audit_idempotency_key": "bc2ab526bf8a172a477c818938a835d26edf0b5ddef1cfe10551b632f4a1f401",
+        "manifest_blob_sha": "b13d04e5034eb928fca4c21b01f66f44e3cb85ab",
+        "target_repository_id": 1511057256,
+        "gateway_sha": "9abc10ef0754e033d202df6083cbe7b044449db7",
+        "rulesets_sha256": "173dedc4e6568709b53095c01cc835309939af175b1b5f255d6018aadb66dd14",
+        "branch_protection_state": "NOT_CONFIGURED"
       }
     },
     "reconciliation": {
       "status": "NOT_REQUESTED",
-      "gateway_operation": "GH-024",
+      "gateway_operation": "NOT_APPLICABLE",
       "request_id": null,
-      "readback": "NOT_ATTEMPTED",
+      "readback": "MATCH",
       "terminal_evidence": {
         "request_id": null,
         "issue_number": null,
-        "terminal_status": null,
+        "terminal_status": "NOT_REQUESTED",
         "run_url": null,
         "result_url": null,
         "result_sha256": null,
-        "readback_value": null,
-        "readback_at": null,
+        "readback_value": true,
+        "readback_at": "2026-12-28T15:14:50.448481Z",
         "authorization_issue_number": null
       }
     }
