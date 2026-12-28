@@ -35,7 +35,13 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
         self.assertIn(observed["status"], {"NOT_OBSERVED", "OBSERVED"})
         if observed["status"] == "NOT_OBSERVED":
             self.assertIsNone(observed.get("observed_at"))
-            self.assertEqual(observed.get("settings", {}), {})
+            self.assertEqual(observed["settings"], {
+                "allow_auto_merge": None,
+                "delete_branch_on_merge": None,
+                "allow_merge_commit": None,
+                "allow_rebase_merge": None,
+                "allow_squash_merge": None,
+            })
             self.assertEqual(observed.get("rulesets", "NOT_OBSERVED"), "NOT_OBSERVED")
             self.assertEqual(observed.get("evidence", {}), {})
         else:
