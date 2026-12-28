@@ -1603,6 +1603,21 @@ class AdoptionExecutionContractTests(unittest.TestCase):
         self.assertEqual(selected_commit, commit)
 
 
+class AdoptionGatewayV083SnapshotTests(unittest.TestCase):
+    def test_gateway_v083_child_capability_snapshot_is_registered_exactly(self):
+        from adoption_reconciliation import GATEWAY_CAPABILITY_BASES
+
+        commit = "b6f1aa1fa4f638669c55625b3f92db8d09e2effc"
+        metadata = GATEWAY_CAPABILITY_BASES[commit]
+        root = Path(__file__).resolve().parents[1]
+        snapshot = (root / metadata["source_path"]).read_bytes()
+        self.assertEqual(metadata["version"], "0.8.3")
+        self.assertEqual(metadata["sha256"], hashlib.sha256(snapshot).hexdigest())
+        self.assertEqual(metadata["sha256"], "b14c433a269befb1060b4d86a852c1c9c8d371063fbcae834e0c9c22e5fe0f58")
+        self.assertEqual(metadata["skill_blob_sha"], "1a032a602d299d2c6fe29f90207492e8e0b76dd2")
+        self.assertEqual(metadata["capability_catalog_blob_sha"], "66a3344912f9dcff353b2ae66fd0e1fbb0c5c8ec")
+
+
 class AdoptionGatewayV033SnapshotTests(unittest.TestCase):
     def test_gateway_v033_child_capability_snapshot_is_registered_exactly(self):
         from adoption_reconciliation import GATEWAY_CAPABILITY_BASES
