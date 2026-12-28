@@ -30,7 +30,40 @@ class RepositoryAdministrationContractTests(unittest.TestCase):
         self.assertIs(admin["desired"]["delete_branch_on_merge"], True)
         self.assertEqual(admin["desired"]["merge_methods"], "PRESERVE_EXISTING")
         self.assertEqual(admin["desired"]["rulesets"], "PRESERVE_EXISTING")
-        self.assertEqual(admin["observed"]["status"], "NOT_OBSERVED")
+
+        observed = admin["observed"]
+        self.assertIn(observed["status"], {"NOT_OBSERVED", "OBSERVED"})
+        if observed["status"] == "NOT_OBSERVED":
+            self.assertIsNone(observed.get("observed_at"))
+            self.assertEqual(observed.get("settings", {}), {})
+            self.assertEqual(observed.get("rulesets", "NOT_OBSERVED"), "NOT_OBSERVED")
+            self.assertEqual(observed.get("evidence", {}), {})
+        else:
+            self.assertTrue(observed["observed_at"])
+            self.assertEqual(observed["settings"], {
+                "allow_auto_merge": True,
+                "delete_branch_on_merge": True,
+                "allow_merge_commit": False,
+                "allow_rebase_merge": False,
+                "allow_squash_merge": True,
+            })
+            self.assertEqual(observed["rulesets"], "PRESERVED")
+            evidence = observed["evidence"]
+            self.assertEqual(evidence["source_merged_pr_number"], 12)
+            self.assertEqual(
+                evidence["source_merge_sha"],
+                "a2a29d6e7f44aed22e38ecde5ad522a9d9e09f47",
+            )
+            self.assertEqual(
+                evidence["audit_request_id"],
+                "wardrobe-admin-audit-20261228-03",
+            )
+            self.assertRegex(evidence["audit_idempotency_key"], r"^[0-9a-f]{64}$")
+            self.assertRegex(evidence["manifest_blob_sha"], r"^[0-9a-f]{40}$")
+            self.assertEqual(evidence["target_repository_id"], 1511057256)
+            self.assertRegex(evidence["rulesets_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(evidence["branch_protection_state"], "NOT_CONFIGURED")
+
         self.assertEqual(admin["reconciliation"]["status"], "NOT_REQUESTED")
 
     def test_manifest_validation_accepts_admin_contract(self):
