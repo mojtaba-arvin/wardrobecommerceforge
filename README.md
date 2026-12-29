@@ -58,6 +58,7 @@ The inherited baseline is intentionally retained until its ownership and mainten
 Useful repository references:
 
 - [Product positioning and scope](docs/project-positioning.md)
+- [Product readiness and discovery gates](docs/PRODUCT-READINESS.md)
 - [Repository governance](docs/repository-governance.md)
 - [Engineering lifecycle baseline](docs/architecture/repository-engineering-lifecycle.md)
 - [Template maintenance reference](docs/architecture/template-maintenance.md)
